@@ -37,8 +37,12 @@ class Auth {
 
     public static function requireRole(array $roles): void {
         Security::startSession();
-        if (!self::isLoggedIn() || !in_array($_SESSION['user_role'] ?? 'student', $roles)) {
+        if (!self::isLoggedIn()) {
             header("Location: /auth.php?action=login");
+            exit;
+        }
+        if (!in_array($_SESSION['user_role'] ?? 'student', $roles)) {
+            header("Location: /auth.php?action=login&error=unauthorized");
             exit;
         }
     }
