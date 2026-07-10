@@ -23,9 +23,18 @@ class Security {
         return $_SESSION['csrf_token'] ?? '';
     }
 
+    public static function generateToken(): string {
+        self::startSession();
+        return $_SESSION['csrf_token'] ?? '';
+    }
+
     public static function validateCsrf(string $token): bool {
         self::startSession();
         return hash_equals($_SESSION['csrf_token'] ?? '', $token);
+    }
+
+    public static function validateToken(string $token): bool {
+        return self::validateCsrf($token);
     }
 
     public static function sendHeaders(): void {
