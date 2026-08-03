@@ -1,82 +1,87 @@
 <?php
 /**
- * Modern High-End Admin Sidebar with Tailwind CSS
+ * AI Facebook Post Generator - Custom Sidebar Menu
  */
 ?>
-<!-- Navigation Sidebar -->
-<aside class="w-64 bg-slate-900 text-white min-h-screen d-flex flex-column transition-all duration-300 shadow-lg border-end border-dark">
-    <div class="p-4 d-flex align-items-center gap-3 border-bottom border-secondary border-opacity-20">
-        <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3">
-            <i class="bi bi-mortarboard-fill fs-4"></i>
+<aside class="w-64 bg-slate-900 text-white min-h-screen flex flex-col transition-all duration-300 shadow-lg border-r border-slate-800">
+    <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+        <div class="bg-primary/20 text-primary p-2.5 rounded-xl">
+            <i class="bi bi-robot fs-4"></i>
         </div>
         <div>
-            <h5 class="fw-bold mb-0 text-white" style="letter-spacing: 0.5px;">Courses BD</h5>
-            <span class="small text-muted font-monospace" style="font-size: 0.75rem;">ADMIN PANEL</span>
+            <h5 class="font-bold text-white tracking-wider text-sm mb-0">AI Post Generator</h5>
+            <span class="font-mono text-slate-500" style="font-size: 0.7rem;">ADMIN DASHBOARD</span>
         </div>
     </div>
 
-    <div class="flex-grow-1 px-3 py-3 overflow-y-auto">
-        <ul class="nav flex-column gap-1">
-            <li class="nav-item">
-                <a href="/admin/index.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
-                    <i class="bi bi-speedometer2 fs-5"></i>
+    <div class="flex-1 px-4 py-4 overflow-y-auto">
+        <ul class="space-y-1">
+            <li>
+                <a href="/admin/index.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-speedometer2 text-lg"></i>
                     <span>Dashboard</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="/admin/posts.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
-                    <i class="bi bi-file-earmark-text fs-5"></i>
-                    <span>Manage Posts</span>
+            <li>
+                <a href="/admin/generate.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-magic text-lg"></i>
+                    <span>Generate Post</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="/admin/categories.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
-                    <i class="bi bi-tags fs-5"></i>
-                    <span>Categories</span>
+            <li>
+                <a href="/admin/history.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-journal-text text-lg"></i>
+                    <span>History Logs</span>
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="/admin/quizzes.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-dark-emphasis text-white px-3 py-2 rounded">
-                    <i class="bi bi-check-square fs-5"></i>
-                    <span class="ms-2">Quizzes</span>
+            <li>
+                <a href="/admin/prompts.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-pencil-square text-lg"></i>
+                    <span>Prompt Manager</span>
                 </a>
-        </li>
-        <li class="nav-item">
-            <a href="/admin/pdfs.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
-                <i class="bi bi-file-earmark-pdf fs-5"></i>
-                <span>PDF Library</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="/admin/ads.php" class="nav-link d-flex align-items-center gap-3 text-dark px-3 py-2 rounded">
-                <i class="bi bi-megaphone fs-5"></i>
-                <span>Ads Management</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="/admin/settings.php" class="nav-link text-dark px-3 py-2 rounded d-flex align-items-center gap-2">
-                <i class="bi bi-gear fs-5"></i>
-                <span>Theme Settings</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="/admin/media.php" class="nav-link text-dark px-3 py-2 rounded d-flex align-items-center gap-2">
-                <i class="bi bi-images fs-5"></i>
-                <span>Media Library</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="/admin/backups.php" class="nav-link text-dark px-3 py-2 rounded d-flex align-items-center gap-2">
-                <i class="bi bi-cloud-arrow-up-fill fs-5"></i>
-                <span>Backups</span>
-            </a>
-        </li>
-        <li class="nav-item border-top border-secondary border-opacity-20 mt-4 pt-3">
-            <a href="/auth.php?action=logout" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-danger hover-bg-red-950 hover-bg-opacity-20 transition-colors text-decoration-none">
-                <i class="bi bi-box-arrow-right fs-5"></i>
-                <span>Logout</span>
-            </a>
-        </li>
-    </ul>
-</div>
+            </li>
+            <li>
+                <a href="/admin/facebook.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-facebook text-lg"></i>
+                    <span>Facebook Accounts</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/users.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-people text-lg"></i>
+                    <span>User Accounts</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/api_settings.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-key text-lg"></i>
+                    <span>API Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/settings.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-sliders text-lg"></i>
+                    <span>Website Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/logs.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-activity text-lg"></i>
+                    <span>System Logs</span>
+                </a>
+            </li>
+            <li>
+                <a href="/admin/backups.php" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-sm">
+                    <i class="bi bi-database-fill-up text-lg"></i>
+                    <span>Backups</span>
+                </a>
+            </li>
+            <li class="border-t border-slate-800 mt-5 pt-4">
+                <a href="/auth.php?action=logout" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-950/30 transition-all text-sm">
+                    <i class="bi bi-box-arrow-right text-lg"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
 </aside>

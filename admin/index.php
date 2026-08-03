@@ -1,29 +1,53 @@
 <?php
 /**
- * Modern High-End Admin Dashboard utilizing Tailwind CSS and dynamic dark-light capabilities
+ * AI Facebook Post Generator - Modern Admin Dashboard
  */
 
 require_once __DIR__ . '/../classes/Database.php';
 require_once __DIR__ . '/../classes/Security.php';
 require_once __DIR__ . '/../classes/Auth.php';
+require_once __DIR__ . '/../classes/App.php';
 
 use Classes\Auth;
+use Classes\Database;
+use Classes\App;
 
-Auth::requireRole(['admin', 'editor', 'teacher']);
+Auth::requireRole(['admin', 'editor']);
 
+App::loadSettings();
 $user = Auth::getCurrentUser();
+$db = Database::getInstance();
+
+// Retrieve stats dynamically
+$totalPostsCount = $db->query("SELECT COUNT(*) FROM generated_posts")->fetchColumn();
+$todayPostsCount = $db->query("SELECT COUNT(*) FROM generated_posts WHERE DATE(created_at) = DATE('now', 'localtime') OR DATE(created_at) = CURDATE()")->fetchColumn();
+$totalUsersCount = $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
+$apiCallsCount = App::getSetting('total_api_calls', '0');
+$providerActive = App::getSetting('ai_provider', 'mock');
+
+// Retrieve recent activity log list
+$stmtLogs = $db->query("SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 5");
+$recentLogs = $stmtLogs->fetchAll(PDO::FETCH_ASSOC);
+
+// Retrieve system status details
+$sqliteVersion = $db->query("SELECT sqlite_version()")->fetchColumn();
+$systemStatus = [
+    'Database' => 'Connected (SQLite ' . $sqliteVersion . ')',
+    'AI Provider' => strtoupper($providerActive),
+    'OS Environment' => PHP_OS,
+    'PHP Version' => PHP_VERSION,
+];
 ?>
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Courses BD - High-End Management Center</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Dashboard - AI Facebook Post Generator</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <script>
-        // Tailwind Config with custom branding parameters
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -47,7 +71,7 @@ $user = Auth::getCurrentUser();
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
 
 <div class="flex min-h-screen">
-    <!-- Navigation Sidebar -->
+    <!-- Sidebar Navigation -->
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
 
     <!-- Main Workspace -->
@@ -56,7 +80,7 @@ $user = Auth::getCurrentUser();
         <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 mb-8 border-b border-slate-200 dark:border-slate-800">
             <div>
                 <h1 class="text-3xl font-extrabold tracking-tight">System Workspace</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Operational Metrics Control & Suggestion Indexes</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">AI Facebook Post Generator Dashboard</p>
             </div>
 
             <div class="flex items-center gap-3 mt-4 md:mt-0">
@@ -76,14 +100,14 @@ $user = Auth::getCurrentUser();
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Verified Students</p>
-                        <h3 class="text-2xl font-bold mt-2">12,482</h3>
+                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Posts Generated</p>
+                        <h3 class="text-3xl font-bold mt-2 text-primary dark:text-blue-400"><?php echo $totalPostsCount; ?></h3>
                     </div>
-                    <span class="p-3 bg-blue-50 dark:bg-blue-950/30 text-blue-600 rounded-xl"><i class="bi bi-people-fill text-xl"></i></span>
+                    <span class="p-3 bg-blue-50 dark:bg-blue-950/30 text-blue-600 rounded-xl"><i class="bi bi-robot text-xl"></i></span>
                 </div>
-                <div class="flex items-center gap-2 mt-4 text-xs text-emerald-600 font-medium">
-                    <i class="bi bi-arrow-up-right"></i>
-                    <span>+12.4% registration rate</span>
+                <div class="flex items-center gap-2 mt-4 text-xs text-slate-500 font-medium">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    <span>Aggregated post history database</span>
                 </div>
             </div>
 
@@ -91,14 +115,14 @@ $user = Auth::getCurrentUser();
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Booklet Articles</p>
-                        <h3 class="text-2xl font-bold mt-2">3,490</h3>
+                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Today's Posts</p>
+                        <h3 class="text-3xl font-bold mt-2 text-secondary dark:text-teal-400"><?php echo $todayPostsCount; ?></h3>
                     </div>
-                    <span class="p-3 bg-teal-50 dark:bg-teal-950/30 text-teal-600 rounded-xl"><i class="bi bi-file-text-fill text-xl"></i></span>
+                    <span class="p-3 bg-teal-50 dark:bg-teal-950/30 text-teal-600 rounded-xl"><i class="bi bi-calendar-check-fill text-xl"></i></span>
                 </div>
                 <div class="flex items-center gap-2 mt-4 text-xs text-emerald-600 font-medium">
                     <i class="bi bi-arrow-up-right"></i>
-                    <span>+24 topics this week</span>
+                    <span>Active generation day</span>
                 </div>
             </div>
 
@@ -106,14 +130,14 @@ $user = Auth::getCurrentUser();
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">MCQ Timed Quizzes</p>
-                        <h3 class="text-2xl font-bold mt-2">1,208</h3>
+                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Users</p>
+                        <h3 class="text-3xl font-bold mt-2 text-accent dark:text-amber-400"><?php echo $totalUsersCount; ?></h3>
                     </div>
-                    <span class="p-3 bg-amber-50 dark:bg-amber-950/30 text-amber-600 rounded-xl"><i class="bi bi-check-square-fill text-xl"></i></span>
+                    <span class="p-3 bg-amber-50 dark:bg-amber-950/30 text-accent rounded-xl"><i class="bi bi-people-fill text-xl"></i></span>
                 </div>
                 <div class="flex items-center gap-2 mt-4 text-xs text-amber-600 font-medium">
-                    <i class="bi bi-dash-circle"></i>
-                    <span>Stable exam boards</span>
+                    <i class="bi bi-shield-fill-check"></i>
+                    <span>Configured login operators</span>
                 </div>
             </div>
 
@@ -121,53 +145,64 @@ $user = Auth::getCurrentUser();
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Platform Disk Usage</p>
-                        <h3 class="text-2xl font-bold mt-2">34.2 GB</h3>
+                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">API Usage Calls</p>
+                        <h3 class="text-3xl font-bold mt-2 text-rose-600 dark:text-rose-400"><?php echo $apiCallsCount; ?></h3>
                     </div>
-                    <span class="p-3 bg-rose-50 dark:bg-rose-950/30 text-rose-600 rounded-xl"><i class="bi bi-hdd-network-fill text-xl"></i></span>
+                    <span class="p-3 bg-rose-50 dark:bg-rose-950/30 text-rose-600 rounded-xl"><i class="bi bi-cpu-fill text-xl"></i></span>
                 </div>
                 <div class="flex items-center gap-2 mt-4 text-xs text-slate-500 font-medium">
-                    <i class="bi bi-clock-history"></i>
-                    <span>Daily automatic compression</span>
+                    <i class="bi bi-hdd-network"></i>
+                    <span>Provider model: <?php echo strtoupper($providerActive); ?></span>
                 </div>
             </div>
         </section>
 
         <!-- System Status & Activity Widgets -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Analytics Chart Frame -->
+            <!-- Analytics Overview Panel -->
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
-                <h4 class="text-lg font-bold mb-1">Ebook Library Downloads Analysis</h4>
-                <p class="text-xs text-slate-400 mb-6">Realtime visitor stats synchronizations</p>
-                <div class="h-64 flex items-center justify-content-center bg-slate-50 dark:bg-slate-950/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-850">
-                    <div class="text-center">
-                        <i class="bi bi-graph-up text-3xl text-slate-400"></i>
-                        <p class="text-sm text-slate-500 mt-2">Dynamic visual data plots logging live...</p>
-                    </div>
+                <h4 class="text-lg font-bold mb-1">Recent Activity Logs</h4>
+                <p class="text-xs text-slate-400 mb-6 font-medium">Global operational audit logs and generated post pipelines</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-semibold">
+                                <th class="py-3 px-1">Action</th>
+                                <th class="py-3 px-1">Details</th>
+                                <th class="py-3 px-1">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-850">
+                            <?php if (empty($recentLogs)): ?>
+                                <tr>
+                                    <td colspan="3" class="py-4 text-center text-slate-500 font-medium">No activity history logs registered.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($recentLogs as $log): ?>
+                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-950/50 transition-colors">
+                                        <td class="py-3.5 px-1 font-semibold text-primary dark:text-blue-400"><?php echo htmlspecialchars($log['action']); ?></td>
+                                        <td class="py-3.5 px-1 text-slate-600 dark:text-slate-300"><?php echo htmlspecialchars($log['details']); ?></td>
+                                        <td class="py-3.5 px-1 text-slate-400 text-xs"><?php echo htmlspecialchars($log['created_at']); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
             <!-- System Node Health -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
                 <h4 class="text-lg font-bold mb-1">System Health</h4>
-                <p class="text-xs text-slate-400 mb-6">Core system services metrics</p>
+                <p class="text-xs text-slate-400 mb-6">Core system operational stats</p>
                 <ul class="divide-y divide-slate-100 dark:divide-slate-800">
-                    <li class="py-3 flex justify-between items-center">
-                        <span class="text-sm font-medium">Database Node</span>
-                        <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/30 text-emerald-600 rounded-full">ACTIVE</span>
-                    </li>
-                    <li class="py-3 flex justify-between items-center">
-                        <span class="text-sm font-medium">Object Caching</span>
-                        <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950/30 text-emerald-600 rounded-full">ACTIVE</span>
-                    </li>
-                    <li class="py-3 flex justify-between items-center">
-                        <span class="text-sm font-medium">SSL Handshakes</span>
-                        <span class="text-xs font-semibold px-2.5 py-1 bg-blue-100 dark:bg-blue-950/30 text-blue-600 rounded-full">SECURE</span>
-                    </li>
-                    <li class="py-3 flex justify-between items-center">
-                        <span class="text-sm font-medium">Admin Authorization</span>
-                        <span class="text-xs font-semibold px-2.5 py-1 bg-blue-100 dark:bg-blue-950/30 text-blue-600 rounded-full">ENFORCED</span>
-                    </li>
+                    <?php foreach ($systemStatus as $key => $value): ?>
+                        <li class="py-3.5 flex justify-between items-center text-sm">
+                            <span class="font-medium text-slate-500"><?php echo $key; ?></span>
+                            <span class="font-semibold px-3 py-1 bg-emerald-100 dark:bg-emerald-950/30 text-emerald-600 rounded-xl text-xs uppercase"><?php echo $value; ?></span>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </section>
@@ -180,7 +215,6 @@ $user = Auth::getCurrentUser();
     const themeIcon = document.getElementById('themeIcon');
     const html = document.documentElement;
 
-    // Load saved preferences
     if (localStorage.getItem('theme_preference') === 'dark' || (!('theme_preference' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         html.classList.add('dark');
         themeIcon.className = 'bi bi-sun-fill text-amber-500';

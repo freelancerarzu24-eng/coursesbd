@@ -1,16 +1,19 @@
 <?php
 /**
- * Auth controller/view - Courses BD
+ * Auth controller/view - AI Facebook Post Generator
  */
 
 require_once __DIR__ . '/classes/Database.php';
 require_once __DIR__ . '/classes/Security.php';
 require_once __DIR__ . '/classes/Auth.php';
+require_once __DIR__ . '/classes/App.php';
 
 use Classes\Auth;
 use Classes\Security;
+use Classes\App;
 
-session_start();
+Security::startSession();
+App::loadSettings();
 
 $action = $_GET['action'] ?? 'login';
 $error = '';
@@ -37,11 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $user = Auth::login($email, $password, $remember);
                 if ($user) {
-                    if ($user['role'] === 'admin') {
-                        header("Location: admin/index.php");
-                    } else {
-                        header("Location: dashboard.php");
-                    }
+                    header("Location: admin/index.php");
                     exit;
                 } else {
                     $error = "Invalid email or password. Please try again.";
@@ -51,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $username = trim($_POST['username'] ?? '');
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
-            $role = $_POST['role'] ?? 'student';
+            $role = $_POST['role'] ?? 'editor';
 
             if (empty($username) || empty($email) || empty($password)) {
                 $error = "All fields are required.";
@@ -124,16 +123,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $csrf_token = Security::generateToken();
-include __DIR__ . '/includes/header.php';
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: <?php echo htmlspecialchars(App::getSetting('primary_color', '#2563EB')); ?>;
+            --secondary: <?php echo htmlspecialchars(App::getSetting('secondary_color', '#14B8A6')); ?>;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
 
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="card glass-card p-4 p-md-5 shadow-sm border">
                 <div class="text-center mb-4">
-                    <h2 class="fw-bold text-primary"><i class="bi bi-shield-lock-fill me-2"></i>Courses BD</h2>
-                    <p class="text-muted small">Access dashboard and premium suggestions</p>
+                    <h2 class="fw-bold text-primary"><i class="bi bi-shield-lock-fill me-2"></i>Operator Portal</h2>
+                    <p class="text-muted small"><?php echo htmlspecialchars(App::getSetting('site_name', 'AI Facebook Post Generator')); ?></p>
                 </div>
 
                 <?php if ($error): ?>
@@ -184,8 +223,8 @@ include __DIR__ . '/includes/header.php';
                         <div class="mb-3">
                             <label class="form-label small fw-semibold">Role Profile</label>
                             <select name="role" class="form-select">
-                                <option value="student">Student Account</option>
-                                <option value="teacher">Educator / Teacher</option>
+                                <option value="editor">Editor (Workspace access)</option>
+                                <option value="admin">Administrator</option>
                             </select>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Register Now</button>
@@ -223,4 +262,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<!-- Bootstrap 5 Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
