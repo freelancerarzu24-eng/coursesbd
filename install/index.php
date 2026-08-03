@@ -1,6 +1,6 @@
 <?php
 /**
- * Install Wizard for Courses BD
+ * Install Wizard for AI Facebook Post Generator
  * Step 1: Server Check
  * Step 2: Database Setup
  * Step 3: Site Information
@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'db_type' => $db_type,
             'db_host' => $_POST['db_host'] ?? '127.0.0.1',
             'db_port' => $_POST['db_port'] ?? '3306',
-            'db_name' => $_POST['db_name'] ?? 'courses_bd',
+            'db_name' => $_POST['db_name'] ?? 'ai_post_generator',
             'db_user' => $_POST['db_user'] ?? '',
             'db_pass' => $_POST['db_pass'] ?? '',
-            'db_file' => $_POST['db_file'] ?? 'storage/courses_bd.sqlite'
+            'db_file' => $_POST['db_file'] ?? 'storage/generator.sqlite'
         ];
 
         // Test Connection
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($step === 3) {
         // Site Information
         $_SESSION['install_site'] = [
-            'site_name' => $_POST['site_name'] ?? 'Courses BD',
+            'site_name' => $_POST['site_name'] ?? 'AI Facebook Post Generator',
             'site_url' => $_POST['site_url'] ?? 'http://localhost:8000',
             'timezone' => $_POST['timezone'] ?? 'Asia/Dhaka',
             'language' => $_POST['language'] ?? 'en'
@@ -151,7 +151,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $sqlContent = file_get_contents($sqlFile);
 
                 // Split SQLite or MySQL instructions.
-                // Replace AUTOINCREMENT with AUTO_INCREMENT and backticks etc if MySQL.
                 if ($dbConf['db_type'] === 'mysql') {
                     $sqlContent = str_replace('INTEGER PRIMARY KEY AUTOINCREMENT', 'INT AUTO_INCREMENT PRIMARY KEY', $sqlContent);
                     $sqlContent = str_replace('AUTOINCREMENT', 'AUTO_INCREMENT', $sqlContent);
@@ -174,34 +173,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $adminConf['password']
                 ]);
 
-                // Create default homepage category & test post
-                $stmtCat = $conn->prepare("INSERT INTO categories (name, slug, icon, description, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?)");
-                $stmtCat->execute(['Web Development', 'web-development', 'bi bi-laptop', 'Interactive web learning materials', 1, 1]);
-                $catId = $conn->lastInsertId();
-
-                $stmtPost = $conn->prepare("INSERT INTO posts (title, slug, content, excerpt, author_id, category_id, post_type, is_featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                $stmtPost->execute([
-                    'Getting Started with PHP 8.3 & OOP',
-                    'getting-started-php-83-oop',
-                    '<p>Welcome to Courses BD platform. This is your first dynamic suggestion booklet crafted with secure PDO prepared statements, fully optimized design, and robust code structures.</p>',
-                    'Learn core OOP concepts and structure of premium educational suggestions.',
-                    1,
-                    $catId,
-                    'post',
-                    1
-                ]);
-
-                // Seed exam routines
-                $stmtPost->execute([
-                    'HSC Board Exam Routine 2026',
-                    'hsc-board-exam-routine-2026',
-                    '<p>Official education board routine for the upcoming Higher Secondary Certificate (HSC) examinations in Bangladesh.</p>',
-                    'Download official board exam schedule and prepare accordingly.',
-                    1,
-                    $catId,
-                    'routine',
-                    1
-                ]);
+                // Update settings table with site options
+                $stmtUpdateSetting = $conn->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value");
+                foreach ($siteConf as $k => $v) {
+                    try {
+                        $stmtUpdateSetting->execute([$k, $v]);
+                    } catch (\Exception $ex) {
+                        // MySQL fallback
+                        $stmtUpdateMySQL = $conn->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+                        $stmtUpdateMySQL->execute([$k, $v, $v]);
+                    }
+                }
 
                 $success = true;
                 // Clear session install data
@@ -220,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Courses BD - Professional Installation Wizard</title>
+    <title>AI Facebook Post Generator - Installation Wizard</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -271,8 +253,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="row justify-content-center">
         <div class="col-lg-8 col-md-10">
             <div class="text-center mb-4">
-                <h1 class="fw-bold text-primary"><i class="bi bi-mortarboard-fill me-2"></i>Courses BD</h1>
-                <p class="text-muted">High-Performance Educational Platform Installer Wizard</p>
+                <h1 class="fw-bold text-primary"><i class="bi bi-robot me-2"></i>AI Facebook Post Generator</h1>
+                <p class="text-muted">High-Performance AI Social Marketing Engine Wizard</p>
             </div>
 
             <div class="card glass-card p-4 p-md-5">
@@ -341,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
                             <div>
                                 <h6 class="fw-semibold mb-0">GD Graphics Library</h6>
-                                <p class="small text-muted mb-0">Required for logo resizing and media handling</p>
+                                <p class="small text-muted mb-0">Required for logo resizing and image handling</p>
                             </div>
                             <?php if (checkExtension('gd')): ?>
                                 <span class="badge bg-success py-2 px-3"><i class="bi bi-check-circle me-1"></i>Installed</span>
@@ -352,7 +334,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
                             <div>
                                 <h6 class="fw-semibold mb-0">Uploads Directory Writable</h6>
-                                <p class="small text-muted mb-0">Required to store lecture sheets, PDF lists, and profiles</p>
+                                <p class="small text-muted mb-0">Required to store logos and custom media assets</p>
                             </div>
                             <?php if (checkWritable('uploads')): ?>
                                 <span class="badge bg-success py-2 px-3"><i class="bi bi-check-circle me-1"></i>Writable</span>
@@ -384,7 +366,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <!-- SQLite specific field -->
                         <div id="sqliteField" class="mb-3">
                             <label class="form-label fw-semibold">SQLite Database Path</label>
-                            <input type="text" name="db_file" class="form-control" value="storage/courses_bd.sqlite">
+                            <input type="text" name="db_file" class="form-control" value="storage/generator.sqlite">
                             <p class="form-text small">Ensure parent directory is writeable by your webserver process.</p>
                         </div>
 
@@ -402,7 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Database Name</label>
-                                <input type="text" name="db_name" class="form-control" value="courses_bd">
+                                <input type="text" name="db_name" class="form-control" value="ai_post_generator">
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
@@ -435,7 +417,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <form method="POST" action="index.php?step=3">
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Site Title Name</label>
-                            <input type="text" name="site_name" class="form-control" value="Courses BD" required>
+                            <input type="text" name="site_name" class="form-control" value="AI Facebook Post Generator" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Site Base URL</label>
@@ -475,7 +457,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Admin Email Address</label>
-                            <input type="email" name="admin_email" class="form-control" placeholder="admin@coursesbd.com" required>
+                            <input type="email" name="admin_email" class="form-control" placeholder="admin@generator.com" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Secure Password</label>
@@ -495,7 +477,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="text-center py-4">
                             <div class="text-success display-1 mb-3"><i class="bi bi-check-circle-fill"></i></div>
                             <h4 class="fw-bold text-success mb-2">Congratulations! Setup Successful</h4>
-                            <p class="text-muted">Courses BD platform database tables populated, admin seeded, and `config/config.php` generated correctly.</p>
+                            <p class="text-muted">AI Facebook Post Generator database tables populated, admin seeded, and `config/config.php` generated correctly.</p>
                             <div class="alert alert-warning mt-4 small">
                                 <i class="bi bi-shield-lock-fill me-2"></i><strong>Security Note:</strong> Please delete the <code>install/</code> folder before deploying to a live web server.
                             </div>
