@@ -1,0 +1,26 @@
+/* Digital Products specific CSS */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.08)!important;
+}
+.hover-scale {
+    transition: transform 0.5s ease;
+}
+.product-card:hover .hover-scale {
+    transform: scale(1.05);
+}
+.hover-primary:hover {
+    color: var(--primary) !important;
+}
+.glass-input {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.glass-input:focus {
+    background: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: var(--primary);
+}
