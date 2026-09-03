@@ -72,6 +72,39 @@
             </a>
         </li>
         <li class="nav-item border-top border-secondary border-opacity-20 mt-4 pt-3">
+            <span class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Digital Products</span>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/products.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
+                <i class="bi bi-bag-fill fs-5"></i>
+                <span>Products</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/product-categories.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
+                <i class="bi bi-tags-fill fs-5"></i>
+                <span>Product Categories</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/product-orders.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
+                <i class="bi bi-cart-fill fs-5"></i>
+                <span>Orders</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/product-reviews.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
+                <i class="bi bi-star-fill fs-5"></i>
+                <span>Reviews</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/coupons.php" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-gray-300 hover-bg-slate-800 transition-colors text-decoration-none">
+                <i class="bi bi-ticket-detailed-fill fs-5"></i>
+                <span>Coupons</span>
+            </a>
+        </li>
+        <li class="nav-item border-top border-secondary border-opacity-20 mt-4 pt-3">
             <a href="/auth.php?action=logout" class="nav-link d-flex align-items-center gap-3 px-3 py-2.5 rounded-3 text-danger hover-bg-red-950 hover-bg-opacity-20 transition-colors text-decoration-none">
                 <i class="bi bi-box-arrow-right fs-5"></i>
                 <span>Logout</span>
